@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YeG Stats
 
-## Getting Started
+横須賀・神奈川ローカルeスポーツ戦績＆PR分析プラットフォーム
 
-First, run the development server:
+就活ポートフォリオ用フルスタックWebアプリケーション。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 機能
+
+### モジュールA：eスポーツ戦績トラッカー
+- 大会・試合登録（VALORANT, Apex Legends, Splatoon など複数タイトル対応）
+- プレイヤー・チーム管理
+- 戦績ダッシュボード（勝率推移グラフ）
+- 公開プロフィールページ（OGP対応、URL共有可）
+
+### モジュールB：広報効果分析
+- Twitter/X・Instagram・TikTok の週次指標記録
+- イベントとSNS数値の相関グラフ
+- 月次KPIトラッカー（目標設定・達成率表示）
+
+## 技術スタック
+
+| 領域 | 技術 |
+|------|------|
+| フロントエンド | Next.js 16 (App Router) + TypeScript |
+| スタイリング | Tailwind CSS v4 |
+| バックエンド | Next.js API Routes (Server Components) |
+| データベース | PostgreSQL (Supabase) |
+| 認証 | Supabase Auth |
+| グラフ | Recharts |
+| デプロイ | Vercel |
+
+## セットアップ
+
+### 1. Supabase プロジェクト作成
+
+1. [supabase.com](https://supabase.com) でプロジェクトを作成
+2. `supabase/schema.sql` の内容を SQL Editor で実行
+3. プロジェクトの URL と anon key を控える
+
+### 2. 環境変数設定
+
+`.env.local` を編集:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJxxxxx...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. 開発サーバー起動
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`http://localhost:3000` でアクセス可能。
 
-## Learn More
+## ページ構成
 
-To learn more about Next.js, take a look at the following resources:
+| URL | 説明 |
+|-----|------|
+| `/` | ランディングページ |
+| `/dashboard` | ダッシュボード（統計・グラフ） |
+| `/tournaments` | 大会一覧 |
+| `/tournaments/new` | 大会登録 |
+| `/tournaments/[id]` | 大会詳細・試合結果 |
+| `/players` | プレイヤー一覧 |
+| `/players/new` | プレイヤー登録 |
+| `/players/[id]` | プレイヤー詳細 |
+| `/teams` | チーム一覧 |
+| `/teams/new` | チーム登録 |
+| `/pr` | SNS指標記録・グラフ |
+| `/pr/kpi` | KPIトラッカー |
+| `/profile/[id]` | 公開プロフィール（OGP対応） |
+| `/login` | 管理者ログイン |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## DB スキーマ（ER図）
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+players ─┬─< team_members >─── teams
+         │
+         └─< matches.mvp_player_id
 
-## Deploy on Vercel
+tournaments ──< matches >── teams (team_a / team_b)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+events ─── (PR分析のタイムライン表示に使用)
+pr_metrics ─── (週次SNS数値)
+kpi_targets ─── (月次KPI目標)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Vercel デプロイ
+
+```bash
+npx vercel --prod
+```
+
+環境変数を Vercel ダッシュボードにも設定してください。
